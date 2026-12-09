@@ -1,8 +1,8 @@
 apiVersion: v2
 name: hl-invest
-description: HL Invest, decision support for long-term investing — Next.js web app at / and Kotlin/Spring API at /api on invest.valyalkin.com (private).
+description: HL Invest, decision support for long-term investing — Next.js web app at /, Kotlin/Spring API at /api on invest.valyalkin.com (private), and a daily worker CronJob.
 type: application
-version: 0.2.0
+version: 0.3.0
 appVersion: "2-05c4332"
 dependencies:
   - name: hl-common
