@@ -1,0 +1,52 @@
+# HL Invest on invest.valyalkin.com: `backend` (Spring Boot) at `/api`; the Next.js `frontend` at `/`
+# and the `worker` CronJob join this chart next. Private: reachable at home and over Tailscale only.
+# Spec: valyalkin/hl-investment-opportunity-spec specs/001-platform-foundation/contracts/deployment.md.
+# Parameters marked REQUIRED must be set; the rest have safe defaults.
+backend:
+  workload:
+    image:
+      # -- REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml
+      name: hl-invest-backend
+      # -- REQUIRED: version tag; updated by scripts/bump-image.py on every release
+      tag: "2-05c4332"
+      # -- REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release
+      digest: sha256:94fc097105a4c206a33dff70c05faab63d0ac3b39e9081b4fdb3bd59f59e7e21
+    # -- REQUIRED: memory limit. The JVM uses up to 75% of it (-XX:MaxRAMPercentage=75)
+    resources:
+      limits: {memory: 512Mi}
+    # -- OPTIONAL: writable directories (the root filesystem is read-only)
+    tmpDirs: [/tmp]
+    # -- OPTIONAL: plain environment variables (never secrets)
+    env:
+      - {name: SPRING_DATASOURCE_URL, value: "jdbc:postgresql://postgres-rw.postgres.svc.cluster.local:5432/hl_invest"}
+      # Auth0 tenant and API (public identifiers). Currently the dev tenant; swap for prod later
+      - {name: INVEST_AUTH_ISSUER, value: "https://hl-invest.ca.auth0.com/"}
+      - {name: INVEST_AUTH_AUDIENCE, value: "https://hl-invest-api"}
+      - {name: INVEST_AUTH_JWKSETURI, value: "https://hl-invest.ca.auth0.com/.well-known/jwks.json"}
+      - {name: INVEST_AUTH_CLAIMSNAMESPACE, value: "https://hl-invest/"}
+      - {name: LOGGING_LEVEL_ROOT, value: INFO}
+      # The API document and Swagger UI are not public on the shared host
+      - {name: SPRINGDOC_API_DOCS_ENABLED, value: "false"}
+      - {name: SPRINGDOC_SWAGGER_UI_ENABLED, value: "false"}
+    # -- OPTIONAL: HTTP probes. Startup allows 2 minutes for the JVM and Flyway
+    probes:
+      liveness: {httpGet: {path: /healthz, port: http}, periodSeconds: 10}
+      readiness: {httpGet: {path: /readyz, port: http}, periodSeconds: 5}
+      startup: {httpGet: {path: /healthz, port: http}, failureThreshold: 60, periodSeconds: 2}
+  # -- REQUIRED: port 80 in the cluster, the container's port as targetPort
+  service:
+    ports: [{name: http, port: 80, targetPort: 8080}]
+  ingress:
+    # -- OPTIONAL: expose over HTTPS through Traefik
+    enabled: true
+    # -- REQUIRED when enabled: hostname, shared with the frontend. Served with Traefik's default
+    # certificate (the shared *.valyalkin.com wildcard from infrastructure/ingress-tls)
+    host: invest.valyalkin.com
+    # -- OPTIONAL: path prefix, not stripped; the backend serves under /api
+    path: /api
+  # -- OPTIONAL: Postgres, by address; credentials generated into Vault by bootstrap/install.sh
+  dependencies:
+    postgres:
+      host: postgres-rw.postgres.svc.cluster.local
+      port: 5432
+      credentials: {vaultPath: apps/hl-invest/postgres, keys: {username: SPRING_DATASOURCE_USERNAME, password: SPRING_DATASOURCE_PASSWORD}}
