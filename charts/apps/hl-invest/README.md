@@ -1,8 +1,8 @@
 # hl-invest
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2-05c4332](https://img.shields.io/badge/AppVersion-2--05c4332-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2-05c4332](https://img.shields.io/badge/AppVersion-2--05c4332-informational?style=flat-square)
 
-HL Invest, decision support for long-term investing — Kotlin/Spring API at /api on invest.valyalkin.com (private).
+HL Invest, decision support for long-term investing — Next.js web app at / and Kotlin/Spring API at /api on invest.valyalkin.com (private).
 
 ## Requirements
 
@@ -16,7 +16,7 @@ HL Invest, decision support for long-term investing — Kotlin/Spring API at /ap
 |-----|------|---------|-------------|
 | backend.dependencies | object | `{"postgres":{"credentials":{"keys":{"password":"SPRING_DATASOURCE_PASSWORD","username":"SPRING_DATASOURCE_USERNAME"},"vaultPath":"apps/hl-invest/postgres"},"host":"postgres-rw.postgres.svc.cluster.local","port":5432}}` | OPTIONAL: Postgres, by address; credentials generated into Vault by bootstrap/install.sh |
 | backend.ingress.enabled | bool | `true` | OPTIONAL: expose over HTTPS through Traefik |
-| backend.ingress.host | string | `"invest.valyalkin.com"` | REQUIRED when enabled: hostname, shared with the frontend. Served with Traefik's default certificate (the shared *.valyalkin.com wildcard from infrastructure/ingress-tls) |
+| backend.ingress.host | string | `"invest.valyalkin.com"` | REQUIRED when enabled: hostname, shared with `frontend`. Served with Traefik's default certificate (the shared *.valyalkin.com wildcard from infrastructure/ingress-tls) |
 | backend.ingress.path | string | `"/api"` | OPTIONAL: path prefix, not stripped; the backend serves under /api |
 | backend.service | object | `{"ports":[{"name":"http","port":80,"targetPort":8080}]}` | REQUIRED: port 80 in the cluster, the container's port as targetPort |
 | backend.workload.env | list | `[{"name":"SPRING_DATASOURCE_URL","value":"jdbc:postgresql://postgres-rw.postgres.svc.cluster.local:5432/hl_invest"},{"name":"INVEST_AUTH_ISSUER","value":"https://hl-invest.ca.auth0.com/"},{"name":"INVEST_AUTH_AUDIENCE","value":"https://hl-invest-api"},{"name":"INVEST_AUTH_JWKSETURI","value":"https://hl-invest.ca.auth0.com/.well-known/jwks.json"},{"name":"INVEST_AUTH_CLAIMSNAMESPACE","value":"https://hl-invest/"},{"name":"LOGGING_LEVEL_ROOT","value":"INFO"},{"name":"SPRINGDOC_API_DOCS_ENABLED","value":"false"},{"name":"SPRINGDOC_SWAGGER_UI_ENABLED","value":"false"}]` | OPTIONAL: plain environment variables (never secrets) |
@@ -26,6 +26,18 @@ HL Invest, decision support for long-term investing — Kotlin/Spring API at /ap
 | backend.workload.probes | object | `{"liveness":{"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":10},"readiness":{"httpGet":{"path":"/readyz","port":"http"},"periodSeconds":5},"startup":{"failureThreshold":60,"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":2}}` | OPTIONAL: HTTP probes. Startup allows 2 minutes for the JVM and Flyway |
 | backend.workload.resources | object | `{"limits":{"memory":"512Mi"}}` | REQUIRED: memory limit. The JVM uses up to 75% of it (-XX:MaxRAMPercentage=75) |
 | backend.workload.tmpDirs | list | `["/tmp"]` | OPTIONAL: writable directories (the root filesystem is read-only) |
+| frontend.ingress.enabled | bool | `true` | OPTIONAL: expose over HTTPS through Traefik |
+| frontend.ingress.host | string | `"invest.valyalkin.com"` | REQUIRED when enabled: hostname, shared with `backend`. Served with Traefik's default certificate (the shared *.valyalkin.com wildcard) |
+| frontend.ingress.path | string | `"/"` | OPTIONAL: path prefix; everything not under /api |
+| frontend.secrets | object | `{"auth0":{"keys":{"auth0_client_secret":"AUTH0_CLIENT_SECRET","auth0_secret":"AUTH0_SECRET"},"vaultPath":"apps/hl-invest/frontend"}}` | OPTIONAL: Vault secrets. The user writes the values; the chart only names the paths |
+| frontend.service | object | `{"ports":[{"name":"http","port":80,"targetPort":8080}]}` | REQUIRED: port 80 in the cluster, the container's port as targetPort |
+| frontend.workload.env | list | `[{"name":"APP_BASE_URL","value":"https://invest.valyalkin.com"},{"name":"API_BASE_URL","value":"http://hl-invest-backend"},{"name":"API_TIMEOUT_MS","value":"5000"},{"name":"AUTH0_DOMAIN","value":"hl-invest.ca.auth0.com"},{"name":"AUTH0_CLIENT_ID","value":"cmrlA0mUV59CFloCP4v0sZjF5InhJEY8"},{"name":"AUTH0_AUDIENCE","value":"https://hl-invest-api"}]` | OPTIONAL: plain environment variables (never secrets) |
+| frontend.workload.image.digest | string | `"sha256:0ba683f6f235d360318376978aad1a77f29c874f285911fd730b76aa59058b22"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
+| frontend.workload.image.name | string | `"hl-invest-frontend"` | REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml |
+| frontend.workload.image.tag | string | `"2-df2a1d0"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release |
+| frontend.workload.probes | object | `{"liveness":{"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":10},"readiness":{"httpGet":{"path":"/readyz","port":"http"},"periodSeconds":5},"startup":{"failureThreshold":30,"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":2}}` | OPTIONAL: HTTP probes |
+| frontend.workload.resources | object | `{"limits":{"memory":"256Mi"}}` | REQUIRED: memory limit for the Next.js standalone server |
+| frontend.workload.tmpDirs | list | `["/tmp","/app/.next/cache"]` | OPTIONAL: writable directories (the root filesystem is read-only) |
 
 ----------------------------------------------
 Autogenerated from chart metadata using [helm-docs v1.14.2](https://github.com/norwoodj/helm-docs/releases/v1.14.2)

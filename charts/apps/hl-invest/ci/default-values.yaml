@@ -1,3 +1,6 @@
 backend:
   ingress:
     host: hl-invest.ci.example
+frontend:
+  ingress:
+    host: hl-invest.ci.example
