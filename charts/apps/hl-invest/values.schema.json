@@ -262,6 +262,65 @@
           "type": "string"
         }
       }
+    },
+    "worker": {
+      "description": "The worker service, rendered as a CronJob by templates/worker.yaml: the standard service sections plus the schedule.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schedule",
+        "job",
+        "activeDeadlineSeconds",
+        "workload",
+        "service"
+      ],
+      "properties": {
+        "workload": {
+          "$ref": "#/$defs/service/properties/workload"
+        },
+        "service": {
+          "$ref": "#/$defs/service/properties/service"
+        },
+        "ingress": {
+          "$ref": "#/$defs/service/properties/ingress"
+        },
+        "storage": {
+          "$ref": "#/$defs/service/properties/storage"
+        },
+        "config": {
+          "$ref": "#/$defs/service/properties/config"
+        },
+        "secrets": {
+          "$ref": "#/$defs/service/properties/secrets"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/service/properties/dependencies"
+        },
+        "overrides": {
+          "$ref": "#/$defs/service/properties/overrides"
+        },
+        "schedule": {
+          "type": "string",
+          "minLength": 9,
+          "description": "Cron schedule of the worker CronJob"
+        },
+        "timeZone": {
+          "type": "string",
+          "minLength": 1,
+          "description": "IANA zone the schedule is read in"
+        },
+        "job": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "maxLength": 64,
+          "description": "Job name passed as `run <job>`"
+        },
+        "activeDeadlineSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Hard stop for one run"
+        }
+      }
     }
   }
 }

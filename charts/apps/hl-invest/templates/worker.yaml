@@ -1,0 +1,44 @@
+{{- /*
+The `worker` service: a CronJob, not a Deployment, so it does not use hl-common.all. Built from the
+sanctioned helpers (chart-recipes §8, hl-common README mechanism 1): hl-common.build for the values,
+hl-common.podSpec for the hardened container, hl-common.secrets for the Postgres credentials.
+WORKER_VERSION is derived from the image tag, so scripts/bump-image.py keeps it current.
+*/}}
+{{- $in := deepCopy .Values.worker }}
+{{- $workload := $in.workload }}
+{{- $_ := set $workload "env" (append (default list $workload.env) (dict "name" "WORKER_VERSION" "value" (toString $workload.image.tag))) }}
+{{- $_ := set $workload "args" (list "run" (required "worker.job is required" $in.job)) }}
+{{- $v := fromYaml (include "hl-common.build" (dict "name" "worker" "values" $in)) }}
+{{- $ctx := dict "root" . "name" "worker" "v" $v }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "hl-common.fullname" $ctx }}
+  labels:
+    {{- include "hl-common.labels" $ctx | nindent 4 }}
+spec:
+  schedule: {{ required "worker.schedule is required" $in.schedule | quote }}
+  timeZone: {{ default "Etc/UTC" $in.timeZone }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        {{- include "hl-common.labels" $ctx | nindent 8 }}
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: {{ required "worker.activeDeadlineSeconds is required" $in.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- include "hl-common.labels" $ctx | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 30
+          {{- include "hl-common.podSpec" $ctx | nindent 10 }}
+{{- if $v.dependencies }}
+---
+{{ include "hl-common.secrets" $ctx }}
+{{- end }}
