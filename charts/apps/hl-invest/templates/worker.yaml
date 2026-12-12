@@ -1,24 +1,36 @@
 {{- /*
-The `worker` service: a CronJob, not a Deployment, so it does not use hl-common.all. Built from the
-sanctioned helpers (chart-recipes §8, hl-common README mechanism 1): hl-common.build for the values,
-hl-common.podSpec for the hardened container, hl-common.secrets for the Postgres credentials.
-WORKER_VERSION is derived from the image tag, so scripts/bump-image.py keeps it current.
+The `worker` service: one CronJob per entry of `worker.jobs`, not a Deployment, so it does not use
+hl-common.all. Built from the sanctioned helpers (chart-recipes §8, hl-common README mechanism 1):
+hl-common.build for the values, hl-common.podSpec for the hardened container, hl-common.secrets for
+the Vault secrets (rendered once, shared by every job). Image, env and secrets come from `worker:`;
+each job adds its schedule, deadline and memory, and runs `run <name>`. WORKER_VERSION is derived
+from the image tag, so scripts/bump-image.py (which pins `worker.workload.image`) keeps it current.
+Spec: specs/002-us-universe-fundamentals/contracts/deployment.md.
 */}}
-{{- $in := deepCopy .Values.worker }}
+{{- $base := deepCopy .Values.worker }}
+{{- $jobs := required "worker.jobs is required" $base.jobs }}
+{{- $_ := unset $base "jobs" }}
+{{- range $i, $job := $jobs }}
+{{- $in := deepCopy $base }}
 {{- $workload := $in.workload }}
 {{- $_ := set $workload "env" (append (default list $workload.env) (dict "name" "WORKER_VERSION" "value" (toString $workload.image.tag))) }}
-{{- $_ := set $workload "args" (list "run" (required "worker.job is required" $in.job)) }}
+{{- $_ := set $workload "args" (list "run" (required "worker.jobs[].name is required" $job.name)) }}
+{{- $_ := set $workload "resources" (required "worker.jobs[].resources is required" $job.resources) }}
 {{- $v := fromYaml (include "hl-common.build" (dict "name" "worker" "values" $in)) }}
-{{- $ctx := dict "root" . "name" "worker" "v" $v }}
+{{- $ctx := dict "root" $ "name" "worker" "v" $v }}
+{{- if $i }}
+---
+{{- end }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: {{ include "hl-common.fullname" $ctx }}
+  name: {{ include "hl-common.fullname" $ctx }}-{{ $job.name }}
   labels:
     {{- include "hl-common.labels" $ctx | nindent 4 }}
+    hl-invest/job: {{ $job.name }}
 spec:
-  schedule: {{ required "worker.schedule is required" $in.schedule | quote }}
-  timeZone: {{ default "Etc/UTC" $in.timeZone }}
+  schedule: {{ required "worker.jobs[].schedule is required" $job.schedule | quote }}
+  timeZone: {{ default "Etc/UTC" $base.timeZone }}
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 600
   successfulJobsHistoryLimit: 3
@@ -27,18 +39,22 @@ spec:
     metadata:
       labels:
         {{- include "hl-common.labels" $ctx | nindent 8 }}
+        hl-invest/job: {{ $job.name }}
     spec:
       backoffLimit: 0
-      activeDeadlineSeconds: {{ required "worker.activeDeadlineSeconds is required" $in.activeDeadlineSeconds }}
+      activeDeadlineSeconds: {{ required "worker.jobs[].activeDeadlineSeconds is required" $job.activeDeadlineSeconds }}
       template:
         metadata:
           labels:
             {{- include "hl-common.labels" $ctx | nindent 12 }}
+            hl-invest/job: {{ $job.name }}
         spec:
           restartPolicy: Never
           terminationGracePeriodSeconds: 30
           {{- include "hl-common.podSpec" $ctx | nindent 10 }}
-{{- if $v.dependencies }}
+{{- end }}
+{{- $v := fromYaml (include "hl-common.build" (dict "name" "worker" "values" $base)) }}
+{{- if or $v.dependencies $v.secrets }}
 ---
-{{ include "hl-common.secrets" $ctx }}
+{{ include "hl-common.secrets" (dict "root" . "name" "worker" "v" $v) }}
 {{- end }}
