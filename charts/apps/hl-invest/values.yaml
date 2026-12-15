@@ -121,9 +121,9 @@ worker:
       # -- REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml
       name: hl-invest-worker
       # -- REQUIRED: version tag; updated by scripts/bump-image.py on every release. Also WORKER_VERSION
-      tag: "6-480984e"
+      tag: "8-3ce974b"
       # -- REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release
-      digest: sha256:763fdae9e73b592341bc553487367ecd167f1ce870d8ec294351a6e8b2082823
+      digest: sha256:9b01302156fd46edfe537619e0792dfdbfd7c1c1089f0ee69b8e3e90e500f602
     # -- OPTIONAL: writable directories (the root filesystem is read-only). Memory is set per job
     tmpDirs: [/tmp]
     # -- OPTIONAL: plain environment variables (never secrets). WORKER_VERSION is added by the template
