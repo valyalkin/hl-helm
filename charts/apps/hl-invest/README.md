@@ -1,6 +1,6 @@
 # hl-invest
 
-![Version: 0.3.1](https://img.shields.io/badge/Version-0.3.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2-05c4332](https://img.shields.io/badge/AppVersion-2--05c4332-informational?style=flat-square)
+![Version: 0.4.0](https://img.shields.io/badge/Version-0.4.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2-05c4332](https://img.shields.io/badge/AppVersion-2--05c4332-informational?style=flat-square)
 
 HL Invest, decision support for long-term investing — Next.js web app at /, Kotlin/Spring API at /api on invest.valyalkin.com (private), and a daily worker CronJob.
 
@@ -38,19 +38,17 @@ HL Invest, decision support for long-term investing — Next.js web app at /, Ko
 | frontend.workload.probes | object | `{"liveness":{"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":10},"readiness":{"httpGet":{"path":"/readyz","port":"http"},"periodSeconds":5},"startup":{"failureThreshold":30,"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":2}}` | OPTIONAL: HTTP probes |
 | frontend.workload.resources | object | `{"limits":{"memory":"256Mi"}}` | REQUIRED: memory limit for the Next.js standalone server |
 | frontend.workload.tmpDirs | list | `["/tmp","/app/.next/cache"]` | OPTIONAL: writable directories (the root filesystem is read-only) |
-| worker.activeDeadlineSeconds | int | `3600` | REQUIRED: hard stop for one run, in seconds; equals the job's max_duration (1 h) |
 | worker.dependencies | object | `{"postgres":{"credentials":{"keys":{"password":"DATABASE_PASSWORD","username":"DATABASE_USERNAME"},"rolloutRestart":false,"vaultPath":"apps/hl-invest/postgres"},"host":"postgres-rw.postgres.svc.cluster.local","port":5432}}` | OPTIONAL: Postgres, by address; credentials generated into Vault by bootstrap/install.sh |
-| worker.job | string | `"heartbeat"` | REQUIRED: the job to run, passed as `run <job>`; must be a row in the `jobs` table |
-| worker.schedule | string | `"0 6 * * *"` | REQUIRED: cron schedule (deployment config, FR-024). Example: `0 6 * * *` |
+| worker.jobs | list | `[{"activeDeadlineSeconds":3600,"name":"heartbeat","resources":{"limits":{"memory":"256Mi"}},"schedule":"0 6 * * *"},{"activeDeadlineSeconds":3600,"name":"universe-refresh","resources":{"limits":{"memory":"512Mi"}},"schedule":"0 2 * * 0"},{"activeDeadlineSeconds":3600,"name":"fundamentals-refresh","resources":{"limits":{"memory":"768Mi"}},"schedule":"0 4 * * 0"}]` | REQUIRED: one CronJob `hl-invest-worker-<name>` per entry, running `run <name>`. Each name must be a row in the `jobs` table; activeDeadlineSeconds equals that job's max_duration (1 h). Changing a schedule's interval also needs a backend migration of `jobs.stale_after` (2 x interval) |
+| worker.secrets | object | `{"sec":{"keys":{"sec_user_agent":"SEC_USER_AGENT"},"rolloutRestart":false,"vaultPath":"apps/hl-invest/worker"}}` | OPTIONAL: Vault secrets. The operator writes the value once at kv/apps/hl-invest/worker; never committed |
 | worker.service | object | `{"ports":[{"name":"unused","port":8080}]}` | REQUIRED by hl-common.podSpec: a declared port. Nothing listens on it, and no Service is created |
-| worker.timeZone | string | `"Etc/UTC"` | OPTIONAL: zone the schedule is read in |
-| worker.workload.env | list | `[{"name":"DATABASE_HOST","value":"postgres-rw.postgres.svc.cluster.local"},{"name":"DATABASE_PORT","value":"5432"},{"name":"DATABASE_NAME","value":"hl_invest"},{"name":"LOG_LEVEL","value":"INFO"}]` | OPTIONAL: plain environment variables (never secrets). WORKER_VERSION is added by the template |
-| worker.workload.image.digest | string | `"sha256:b12f90f51b2bdb3c7c09f0f722590f911d33443270b2a2f59b50e46ab5580250"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
+| worker.timeZone | string | `"Etc/UTC"` | OPTIONAL: zone the schedules are read in |
+| worker.workload.env | list | `[{"name":"DATABASE_HOST","value":"postgres-rw.postgres.svc.cluster.local"},{"name":"DATABASE_PORT","value":"5432"},{"name":"DATABASE_NAME","value":"hl_invest"},{"name":"LOG_LEVEL","value":"INFO"},{"name":"EDGAR_MODE","value":"live"}]` | OPTIONAL: plain environment variables (never secrets). WORKER_VERSION is added by the template |
+| worker.workload.image.digest | string | `"sha256:763fdae9e73b592341bc553487367ecd167f1ce870d8ec294351a6e8b2082823"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
 | worker.workload.image.name | string | `"hl-invest-worker"` | REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml |
-| worker.workload.image.tag | string | `"2-59bd7ee"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release. Also WORKER_VERSION |
+| worker.workload.image.tag | string | `"6-480984e"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release. Also WORKER_VERSION |
 | worker.workload.probes | object | `{"liveness":{"exec":{"command":["true"]}},"readiness":{"exec":{"command":["true"]}}}` | OPTIONAL: probes. The worker serves no HTTP, so they only report that the process exists |
-| worker.workload.resources | object | `{"limits":{"memory":"256Mi"}}` | REQUIRED: memory limit |
-| worker.workload.tmpDirs | list | `["/tmp"]` | OPTIONAL: writable directories (the root filesystem is read-only) |
+| worker.workload.tmpDirs | list | `["/tmp"]` | OPTIONAL: writable directories (the root filesystem is read-only). Memory is set per job |
 
 ----------------------------------------------
 Autogenerated from chart metadata using [helm-docs v1.14.2](https://github.com/norwoodj/helm-docs/releases/v1.14.2)

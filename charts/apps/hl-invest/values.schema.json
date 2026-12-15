@@ -264,13 +264,11 @@
       }
     },
     "worker": {
-      "description": "The worker service, rendered as a CronJob by templates/worker.yaml: the standard service sections plus the schedule.",
+      "description": "The worker service, rendered by templates/worker.yaml as one CronJob per entry of `jobs`: the standard service sections plus the jobs.",
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "schedule",
-        "job",
-        "activeDeadlineSeconds",
+        "jobs",
         "workload",
         "service"
       ],
@@ -299,26 +297,46 @@
         "overrides": {
           "$ref": "#/$defs/service/properties/overrides"
         },
-        "schedule": {
-          "type": "string",
-          "minLength": 9,
-          "description": "Cron schedule of the worker CronJob"
-        },
         "timeZone": {
           "type": "string",
           "minLength": 1,
-          "description": "IANA zone the schedule is read in"
+          "description": "IANA zone the schedules are read in"
         },
-        "job": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_-]*$",
-          "maxLength": 64,
-          "description": "Job name passed as `run <job>`"
-        },
-        "activeDeadlineSeconds": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "Hard stop for one run"
+        "jobs": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One CronJob hl-invest-worker-<name> per entry, running `run <name>`",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "schedule",
+              "activeDeadlineSeconds",
+              "resources"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 40,
+                "description": "Job name: a row in the `jobs` table; also the CronJob name suffix"
+              },
+              "schedule": {
+                "type": "string",
+                "minLength": 9,
+                "description": "Cron schedule"
+              },
+              "activeDeadlineSeconds": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Hard stop for one run; equals the job's max_duration"
+              },
+              "resources": {
+                "$ref": "#/$defs/service/properties/workload/properties/resources"
+              }
+            }
+          }
         }
       }
     }
