@@ -1,6 +1,6 @@
 # hl-invest
 
-![Version: 0.4.3](https://img.shields.io/badge/Version-0.4.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2-05c4332](https://img.shields.io/badge/AppVersion-2--05c4332-informational?style=flat-square)
+![Version: 0.4.4](https://img.shields.io/badge/Version-0.4.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2-05c4332](https://img.shields.io/badge/AppVersion-2--05c4332-informational?style=flat-square)
 
 HL Invest, decision support for long-term investing — Next.js web app at /, Kotlin/Spring API at /api on invest.valyalkin.com (private), and a daily worker CronJob.
 
@@ -44,9 +44,9 @@ HL Invest, decision support for long-term investing — Next.js web app at /, Ko
 | worker.service | object | `{"ports":[{"name":"unused","port":8080}]}` | REQUIRED by hl-common.podSpec: a declared port. Nothing listens on it, and no Service is created |
 | worker.timeZone | string | `"Etc/UTC"` | OPTIONAL: zone the schedules are read in |
 | worker.workload.env | list | `[{"name":"DATABASE_HOST","value":"postgres-rw.postgres.svc.cluster.local"},{"name":"DATABASE_PORT","value":"5432"},{"name":"DATABASE_NAME","value":"hl_invest"},{"name":"LOG_LEVEL","value":"INFO"},{"name":"EDGAR_MODE","value":"live"}]` | OPTIONAL: plain environment variables (never secrets). WORKER_VERSION is added by the template |
-| worker.workload.image.digest | string | `"sha256:9b01302156fd46edfe537619e0792dfdbfd7c1c1089f0ee69b8e3e90e500f602"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
+| worker.workload.image.digest | string | `"sha256:7c96c36f51cdae058d2aeb2e24ea7270770f20eec0bdcd1a01d02702a2ab1412"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
 | worker.workload.image.name | string | `"hl-invest-worker"` | REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml |
-| worker.workload.image.tag | string | `"8-3ce974b"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release. Also WORKER_VERSION |
+| worker.workload.image.tag | string | `"10-e9729bb"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release. Also WORKER_VERSION |
 | worker.workload.probes | object | `{"liveness":{"exec":{"command":["true"]}},"readiness":{"exec":{"command":["true"]}}}` | OPTIONAL: probes. The worker serves no HTTP, so they only report that the process exists |
 | worker.workload.tmpDirs | list | `["/tmp"]` | OPTIONAL: writable directories (the root filesystem is read-only). Memory is set per job |
 
