@@ -20,9 +20,9 @@ HL Invest, decision support for long-term investing — Next.js web app at /, Ko
 | backend.ingress.path | string | `"/api"` | OPTIONAL: path prefix, not stripped; the backend serves under /api |
 | backend.service | object | `{"ports":[{"name":"http","port":80,"targetPort":8080}]}` | REQUIRED: port 80 in the cluster, the container's port as targetPort |
 | backend.workload.env | list | `[{"name":"SPRING_DATASOURCE_URL","value":"jdbc:postgresql://postgres-rw.postgres.svc.cluster.local:5432/hl_invest"},{"name":"INVEST_AUTH_ISSUER","value":"https://hl-invest.ca.auth0.com/"},{"name":"INVEST_AUTH_AUDIENCE","value":"https://hl-invest-api"},{"name":"INVEST_AUTH_JWKSETURI","value":"https://hl-invest.ca.auth0.com/.well-known/jwks.json"},{"name":"INVEST_AUTH_CLAIMSNAMESPACE","value":"https://hl-invest/"},{"name":"LOGGING_LEVEL_ROOT","value":"INFO"},{"name":"SPRINGDOC_API_DOCS_ENABLED","value":"false"},{"name":"SPRINGDOC_SWAGGER_UI_ENABLED","value":"false"}]` | OPTIONAL: plain environment variables (never secrets) |
-| backend.workload.image.digest | string | `"sha256:94fc097105a4c206a33dff70c05faab63d0ac3b39e9081b4fdb3bd59f59e7e21"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
+| backend.workload.image.digest | string | `"sha256:80c4227e3e715e1ff1dca9c1802dde34d4645f7ef12ade410f7f89aa32c8a829"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
 | backend.workload.image.name | string | `"hl-invest-backend"` | REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml |
-| backend.workload.image.tag | string | `"2-05c4332"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release |
+| backend.workload.image.tag | string | `"4-5304789"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release |
 | backend.workload.probes | object | `{"liveness":{"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":10},"readiness":{"httpGet":{"path":"/readyz","port":"http"},"periodSeconds":5},"startup":{"failureThreshold":60,"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":2}}` | OPTIONAL: HTTP probes. Startup allows 2 minutes for the JVM and Flyway |
 | backend.workload.resources | object | `{"limits":{"memory":"512Mi"}}` | REQUIRED: memory limit. The JVM uses up to 75% of it (-XX:MaxRAMPercentage=75) |
 | backend.workload.tmpDirs | list | `["/tmp"]` | OPTIONAL: writable directories (the root filesystem is read-only) |
@@ -44,9 +44,9 @@ HL Invest, decision support for long-term investing — Next.js web app at /, Ko
 | worker.service | object | `{"ports":[{"name":"unused","port":8080}]}` | REQUIRED by hl-common.podSpec: a declared port. Nothing listens on it, and no Service is created |
 | worker.timeZone | string | `"Etc/UTC"` | OPTIONAL: zone the schedules are read in |
 | worker.workload.env | list | `[{"name":"DATABASE_HOST","value":"postgres-rw.postgres.svc.cluster.local"},{"name":"DATABASE_PORT","value":"5432"},{"name":"DATABASE_NAME","value":"hl_invest"},{"name":"LOG_LEVEL","value":"INFO"},{"name":"EDGAR_MODE","value":"live"}]` | OPTIONAL: plain environment variables (never secrets). WORKER_VERSION is added by the template |
-| worker.workload.image.digest | string | `"sha256:b12f90f51b2bdb3c7c09f0f722590f911d33443270b2a2f59b50e46ab5580250"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
+| worker.workload.image.digest | string | `"sha256:763fdae9e73b592341bc553487367ecd167f1ce870d8ec294351a6e8b2082823"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
 | worker.workload.image.name | string | `"hl-invest-worker"` | REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml |
-| worker.workload.image.tag | string | `"2-59bd7ee"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release. Also WORKER_VERSION |
+| worker.workload.image.tag | string | `"6-480984e"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release. Also WORKER_VERSION |
 | worker.workload.probes | object | `{"liveness":{"exec":{"command":["true"]}},"readiness":{"exec":{"command":["true"]}}}` | OPTIONAL: probes. The worker serves no HTTP, so they only report that the process exists |
 | worker.workload.tmpDirs | list | `["/tmp"]` | OPTIONAL: writable directories (the root filesystem is read-only). Memory is set per job |
 
