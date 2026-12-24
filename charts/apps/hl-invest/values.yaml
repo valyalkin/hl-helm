@@ -111,11 +111,23 @@ worker:
       schedule: "0 2 * * 0"
       activeDeadlineSeconds: 3600
       resources: {limits: {memory: 512Mi}}
-    # Sunday 04:00 UTC, after the universe: annual financial facts from SEC EDGAR (002)
+    # Sunday 04:00 UTC, after the universe: annual financial facts from SEC EDGAR (002).
+    # 2 h since 003 (first per-class share-count load); equals jobs.max_duration (backend V8)
     - name: fundamentals-refresh
       schedule: "0 4 * * 0"
-      activeDeadlineSeconds: 3600
+      activeDeadlineSeconds: 7200
       resources: {limits: {memory: 768Mi}}
+    # Tue-Sat 01:30 UTC, after the Mon-Fri US close: daily prices from EODHD (003). Confirm in the
+    # first week that the bulk file is ready by then; move later (up to 04:00) if not
+    - name: prices-daily
+      schedule: "30 1 * * 2-6"
+      activeDeadlineSeconds: 7200
+      resources: {limits: {memory: 768Mi}}
+    # Mon-Fri 17:00 UTC, after the ECB reference rates are published: FX from Frankfurter (003)
+    - name: fx-daily
+      schedule: "0 17 * * 1-5"
+      activeDeadlineSeconds: 900
+      resources: {limits: {memory: 256Mi}}
   workload:
     image:
       # -- REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml
@@ -134,13 +146,17 @@ worker:
       - {name: LOG_LEVEL, value: INFO}
       # Live SEC EDGAR calls (recorded fixtures are for tests only)
       - {name: EDGAR_MODE, value: live}
+      # Live EODHD and Frankfurter calls (003). The budget stays under the plan's 10,000 calls a day
+      - {name: EODHD_MODE, value: live}
+      - {name: FX_MODE, value: live}
+      - {name: EODHD_DAILY_CALL_BUDGET, value: "9000"}
     # -- OPTIONAL: probes. The worker serves no HTTP, so they only report that the process exists
     probes:
       liveness: {exec: {command: ["true"]}}
       readiness: {exec: {command: ["true"]}}
   # -- OPTIONAL: Vault secrets. The operator writes the value once at kv/apps/hl-invest/worker; never committed
   secrets:
-    sec: {vaultPath: apps/hl-invest/worker, rolloutRestart: false, keys: {sec_user_agent: SEC_USER_AGENT}}
+    sec: {vaultPath: apps/hl-invest/worker, rolloutRestart: false, keys: {sec_user_agent: SEC_USER_AGENT, eodhd_api_token: EODHD_API_TOKEN}}
   # -- REQUIRED by hl-common.podSpec: a declared port. Nothing listens on it, and no Service is created
   service:
     ports: [{name: unused, port: 8080}]
