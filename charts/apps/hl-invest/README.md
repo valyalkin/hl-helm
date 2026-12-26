@@ -1,6 +1,6 @@
 # hl-invest
 
-![Version: 0.5.3](https://img.shields.io/badge/Version-0.5.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2-05c4332](https://img.shields.io/badge/AppVersion-2--05c4332-informational?style=flat-square)
+![Version: 0.5.4](https://img.shields.io/badge/Version-0.5.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2-05c4332](https://img.shields.io/badge/AppVersion-2--05c4332-informational?style=flat-square)
 
 HL Invest, decision support for long-term investing — Next.js web app at /, Kotlin/Spring API at /api on invest.valyalkin.com (private), and a daily worker CronJob.
 
@@ -20,9 +20,9 @@ HL Invest, decision support for long-term investing — Next.js web app at /, Ko
 | backend.ingress.path | string | `"/api"` | OPTIONAL: path prefix, not stripped; the backend serves under /api |
 | backend.service | object | `{"ports":[{"name":"http","port":80,"targetPort":8080}]}` | REQUIRED: port 80 in the cluster, the container's port as targetPort |
 | backend.workload.env | list | `[{"name":"SPRING_DATASOURCE_URL","value":"jdbc:postgresql://postgres-rw.postgres.svc.cluster.local:5432/hl_invest"},{"name":"INVEST_AUTH_ISSUER","value":"https://hl-invest.ca.auth0.com/"},{"name":"INVEST_AUTH_AUDIENCE","value":"https://hl-invest-api"},{"name":"INVEST_AUTH_JWKSETURI","value":"https://hl-invest.ca.auth0.com/.well-known/jwks.json"},{"name":"INVEST_AUTH_CLAIMSNAMESPACE","value":"https://hl-invest/"},{"name":"LOGGING_LEVEL_ROOT","value":"INFO"},{"name":"SPRINGDOC_API_DOCS_ENABLED","value":"false"},{"name":"SPRINGDOC_SWAGGER_UI_ENABLED","value":"false"}]` | OPTIONAL: plain environment variables (never secrets) |
-| backend.workload.image.digest | string | `"sha256:c9f3437e4ab2e9a4f15454a0f36794f1fc295ab29c2bc69d86fed5a8762a4b69"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
+| backend.workload.image.digest | string | `"sha256:03ad399ec0bb65344fb215b30c1f317fb2b06279d242b5f98bd6dc16bd70a814"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
 | backend.workload.image.name | string | `"hl-invest-backend"` | REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml |
-| backend.workload.image.tag | string | `"8-b35cc29"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release |
+| backend.workload.image.tag | string | `"10-0c38277"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release |
 | backend.workload.probes | object | `{"liveness":{"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":10},"readiness":{"httpGet":{"path":"/readyz","port":"http"},"periodSeconds":5},"startup":{"failureThreshold":60,"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":2}}` | OPTIONAL: HTTP probes. Startup allows 2 minutes for the JVM and Flyway |
 | backend.workload.resources | object | `{"limits":{"memory":"512Mi"}}` | REQUIRED: memory limit. The JVM uses up to 75% of it (-XX:MaxRAMPercentage=75) |
 | backend.workload.tmpDirs | list | `["/tmp"]` | OPTIONAL: writable directories (the root filesystem is read-only) |
