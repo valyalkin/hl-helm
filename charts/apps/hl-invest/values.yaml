@@ -56,9 +56,9 @@ frontend:
       # -- REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml
       name: hl-invest-frontend
       # -- REQUIRED: version tag; updated by scripts/bump-image.py on every release
-      tag: "6-c79e9e5"
+      tag: "9-4115561"
       # -- REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release
-      digest: sha256:36b4b48a13acb95ab9b7e8f23c07807194fd74f771b572080441a62dbca0b84e
+      digest: sha256:3b3aeb94c157d7f091bf96e096ca792146b07fce7eed6bd29c9da1c905172ac7
     # -- REQUIRED: memory limit for the Next.js standalone server
     resources:
       limits: {memory: 256Mi}
