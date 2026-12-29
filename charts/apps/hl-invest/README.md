@@ -1,6 +1,6 @@
 # hl-invest
 
-![Version: 0.5.13](https://img.shields.io/badge/Version-0.5.13-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2-05c4332](https://img.shields.io/badge/AppVersion-2--05c4332-informational?style=flat-square)
+![Version: 0.5.15](https://img.shields.io/badge/Version-0.5.15-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2-05c4332](https://img.shields.io/badge/AppVersion-2--05c4332-informational?style=flat-square)
 
 HL Invest, decision support for long-term investing — Next.js web app at /, Kotlin/Spring API at /api on invest.valyalkin.com (private), and a daily worker CronJob.
 
@@ -32,9 +32,9 @@ HL Invest, decision support for long-term investing — Next.js web app at /, Ko
 | frontend.secrets | object | `{"auth0":{"keys":{"auth0_client_secret":"AUTH0_CLIENT_SECRET","auth0_secret":"AUTH0_SECRET"},"vaultPath":"apps/hl-invest/frontend"}}` | OPTIONAL: Vault secrets. The user writes the values; the chart only names the paths |
 | frontend.service | object | `{"ports":[{"name":"http","port":80,"targetPort":8080}]}` | REQUIRED: port 80 in the cluster, the container's port as targetPort |
 | frontend.workload.env | list | `[{"name":"APP_BASE_URL","value":"https://invest.valyalkin.com"},{"name":"API_BASE_URL","value":"http://hl-invest-backend"},{"name":"API_TIMEOUT_MS","value":"5000"},{"name":"AUTH0_DOMAIN","value":"hl-invest.ca.auth0.com"},{"name":"AUTH0_CLIENT_ID","value":"cmrlA0mUV59CFloCP4v0sZjF5InhJEY8"},{"name":"AUTH0_AUDIENCE","value":"https://hl-invest-api"}]` | OPTIONAL: plain environment variables (never secrets) |
-| frontend.workload.image.digest | string | `"sha256:3b3aeb94c157d7f091bf96e096ca792146b07fce7eed6bd29c9da1c905172ac7"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
+| frontend.workload.image.digest | string | `"sha256:285405e8b1e3ccd4ed87b8048a1beb78c0ed2197daba258119e02bccb9a82cc2"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
 | frontend.workload.image.name | string | `"hl-invest-frontend"` | REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml |
-| frontend.workload.image.tag | string | `"9-4115561"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release |
+| frontend.workload.image.tag | string | `"11-fcb7c17"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release |
 | frontend.workload.probes | object | `{"liveness":{"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":10},"readiness":{"httpGet":{"path":"/readyz","port":"http"},"periodSeconds":5},"startup":{"failureThreshold":30,"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":2}}` | OPTIONAL: HTTP probes |
 | frontend.workload.resources | object | `{"limits":{"memory":"256Mi"}}` | REQUIRED: memory limit for the Next.js standalone server |
 | frontend.workload.tmpDirs | list | `["/tmp","/app/.next/cache"]` | OPTIONAL: writable directories (the root filesystem is read-only) |
@@ -44,9 +44,9 @@ HL Invest, decision support for long-term investing — Next.js web app at /, Ko
 | worker.service | object | `{"ports":[{"name":"unused","port":8080}]}` | REQUIRED by hl-common.podSpec: a declared port. Nothing listens on it, and no Service is created |
 | worker.timeZone | string | `"Etc/UTC"` | OPTIONAL: zone the schedules are read in |
 | worker.workload.env | list | `[{"name":"DATABASE_HOST","value":"postgres-rw.postgres.svc.cluster.local"},{"name":"DATABASE_PORT","value":"5432"},{"name":"DATABASE_NAME","value":"hl_invest"},{"name":"LOG_LEVEL","value":"INFO"},{"name":"EDGAR_MODE","value":"live"},{"name":"EODHD_MODE","value":"live"},{"name":"FX_MODE","value":"live"},{"name":"EODHD_DAILY_CALL_BUDGET","value":"9000"}]` | OPTIONAL: plain environment variables (never secrets). WORKER_VERSION is added by the template |
-| worker.workload.image.digest | string | `"sha256:3baf1515cb69113d41f6eed87955aa86bb8c4700cefce567830d52cdc82b0231"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
+| worker.workload.image.digest | string | `"sha256:1e8ce378d70154d9dcc39ae04030dd34c2130941d0c0061a6a4b687b95926340"` | REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release |
 | worker.workload.image.name | string | `"hl-invest-worker"` | REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml |
-| worker.workload.image.tag | string | `"36-97de5d2"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release. Also WORKER_VERSION |
+| worker.workload.image.tag | string | `"38-790fef0"` | REQUIRED: version tag; updated by scripts/bump-image.py on every release. Also WORKER_VERSION |
 | worker.workload.probes | object | `{"liveness":{"exec":{"command":["true"]}},"readiness":{"exec":{"command":["true"]}}}` | OPTIONAL: probes. The worker serves no HTTP, so they only report that the process exists |
 | worker.workload.tmpDirs | list | `["/tmp"]` | OPTIONAL: writable directories (the root filesystem is read-only). Memory is set per job |
 
