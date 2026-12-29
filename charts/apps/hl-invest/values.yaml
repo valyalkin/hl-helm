@@ -56,9 +56,9 @@ frontend:
       # -- REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml
       name: hl-invest-frontend
       # -- REQUIRED: version tag; updated by scripts/bump-image.py on every release
-      tag: "9-4115561"
+      tag: "11-fcb7c17"
       # -- REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release
-      digest: sha256:3b3aeb94c157d7f091bf96e096ca792146b07fce7eed6bd29c9da1c905172ac7
+      digest: sha256:285405e8b1e3ccd4ed87b8048a1beb78c0ed2197daba258119e02bccb9a82cc2
     # -- REQUIRED: memory limit for the Next.js standalone server
     resources:
       limits: {memory: 256Mi}
@@ -133,9 +133,9 @@ worker:
       # -- REQUIRED: image name in ghcr.io/valyalkin. Set by the release workflow from homelab.yaml
       name: hl-invest-worker
       # -- REQUIRED: version tag; updated by scripts/bump-image.py on every release. Also WORKER_VERSION
-      tag: "36-97de5d2"
+      tag: "38-790fef0"
       # -- REQUIRED: digest of that tag; updated by scripts/bump-image.py on every release
-      digest: sha256:3baf1515cb69113d41f6eed87955aa86bb8c4700cefce567830d52cdc82b0231
+      digest: sha256:1e8ce378d70154d9dcc39ae04030dd34c2130941d0c0061a6a4b687b95926340
     # -- OPTIONAL: writable directories (the root filesystem is read-only). Memory is set per job
     tmpDirs: [/tmp]
     # -- OPTIONAL: plain environment variables (never secrets). WORKER_VERSION is added by the template
